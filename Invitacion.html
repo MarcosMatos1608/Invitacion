@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Baby Shower de Simón</title>
+    <!-- Carga de librerías externas (Requiere internet) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos base por si falla el internet o el CDN */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0f9ff;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            touch-action: manipulation; /* Optimiza el toque en móviles */
+        }
+        
+        .font-pacifico {
+            font-family: 'Pacifico', cursive;
+        }
+        
+        /* Contenedor del Escenario */
+        .stage-container {
+            position: relative;
+            min-height: 440px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Huevo y Animación */
+        .egg-stage {
+            position: relative;
+            width: 220px;
+            height: 280px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: opacity 0.5s;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .egg-part {
+            position: absolute;
+            width: 160px;
+            height: 210px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        /* Grietas */
+        .crack {
+            position: absolute;
+            top: 35%;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            z-index: 25;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .state-1 .crack-1 { opacity: 1; transform: scale(1.1); }
+        .state-2 .crack-2 { opacity: 1; transform: scale(1.2); }
+        
+        /* Rotura final */
+        .state-3 .egg-top-piece { transform: translate(-180px, -250px) rotate(-120deg); opacity: 0; }
+        .state-3 .egg-bottom-piece { transform: translate(180px, 250px) rotate(120deg); opacity: 0; }
+
+        /* Pollito - Animación de Vuelo */
+        .chick-wrapper {
+            position: absolute;
+            bottom: 40px;
+            z-index: 10;
+            width: 100px;
+            transition: all 3s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+            display: none;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .state-3 .chick-wrapper { 
+            display: block; 
+            animation: popIn 0.5s ease-out, hoverFly 3s infinite ease-in-out 0.5s; 
+        }
+
+        .moving-up .chick-wrapper {
+            bottom: 122px; 
+            transform: scale(0.9);
+        }
+
+        /* Vuelo libre */
+        .free-fly .chick-wrapper {
+            position: absolute;
+            transition: none;
+            animation: wandering 12s infinite linear, flapFast 0.1s infinite alternate !important;
+            z-index: 5;
+        }
+
+        @keyframes wandering {
+            0%   { left: 10%; bottom: 20%; transform: scale(0.7) rotate(10deg); }
+            20%  { left: 80%; bottom: 60%; transform: scale(0.7) rotate(-10deg); }
+            40%  { left: 20%; bottom: 80%; transform: scale(0.7) rotate(20deg); }
+            60%  { left: 70%; bottom: 30%; transform: scale(0.7) rotate(-20deg); }
+            80%  { left: 10%; bottom: 70%; transform: scale(0.7) rotate(10deg); }
+            100% { left: 10%; bottom: 20%; transform: scale(0.7) rotate(10deg); }
+        }
+
+        @keyframes flapFast {
+            from { transform: scale(0.7) rotate(var(--rot, 0deg)); }
+            to { transform: scale(0.7) rotate(calc(var(--rot, 0deg) + 5deg)); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes hoverFly {
+            0%, 100% { transform: translateY(0) scale(0.9); }
+            50% { transform: translateY(-10px) scale(0.92); }
+        }
+
+        .wing-left { animation: flapLeft 0.2s infinite alternate; transform-origin: right; }
+        .wing-right { animation: flapRight 0.2s infinite alternate; transform-origin: left; }
+        @keyframes flapLeft { from { transform: rotate(0); } to { transform: rotate(35deg); } }
+        @keyframes flapRight { from { transform: rotate(0); } to { transform: rotate(-35deg); } }
+
+        .beak-top { animation: chirp 0.3s infinite alternate; transform-origin: bottom; }
+        @keyframes chirp { from { transform: rotate(0); } to { transform: rotate(-15deg); } }
+
+        .speech-bubble {
+            position: absolute;
+            top: -30px;
+            right: -10px;
+            background: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            font-weight: bold;
+            color: #60a5fa;
+            font-size: 0.75rem;
+            pointer-events: none;
+        }
+
+        .grass-floor {
+            width: 260px;
+            height: 30px;
+            background: linear-gradient(to bottom, #4ade80, #22c55e);
+            border-radius: 50%;
+            margin-top: -15px;
+            transition: opacity 1s;
+        }
+        .moving-up .grass-floor, .moving-up #clickHint { opacity: 0; pointer-events: none; }
+
+        .card-details {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.2s ease-out;
+            pointer-events: none;
+            display: none;
+            position: relative;
+            z-index: 20;
+        }
+        .info-visible .card-details {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            display: block;
+        }
+
+        #playHint {
+            display: none;
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.6;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+    
+    <div class="cloud w-24 h-8 top-10 left-10"></div>
+    <div class="cloud w-32 h-10 top-20 right-20"></div>
+
+    <div id="mainCard" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-6 md:p-8 text-center border-8 border-blue-50 relative overflow-hidden min-h-[700px]">
+        
+        <div id="headerArea" class="relative z-30">
+            <h2 class="text-blue-400 text-xl font-bold mb-1 uppercase tracking-widest">¡Está por llegar!</h2>
+            <h1 class="font-pacifico text-5xl text-blue-500 mb-4">Simón</h1>
+        </div>
+
+        <div id="interactiveZone" class="stage-container">
+            
+            <div id="gameContainer" class="cursor-pointer w-full flex flex-col items-center">
+                <div id="eggStage" class="egg-stage" onclick="handleEggClick()" ontouchstart="handleEggClick()">
+                    
+                    <div id="chickWrapper" class="chick-wrapper" onclick="handleChickClick(event)" ontouchstart="handleChickClick(event)">
+                        <div class="speech-bubble" id="pioBubble">¡Pío Pío!</div>
+                        <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                            <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
+                                <line x1="40" y1="90" x2="40" y2="105" />
+                                <line x1="40" y1="105" x2="35" y2="110" />
+                                <line x1="40" y1="105" x2="45" y2="110" />
+                                <line x1="60" y1="90" x2="60" y2="105" />
+                                <line x1="60" y1="105" x2="55" y2="110" />
+                                <line x1="60" y1="105" x2="65" y2="110" />
+                            </g>
+                            <ellipse class="wing-left" cx="20" cy="70" rx="12" ry="18" fill="#93c5fd" />
+                            <ellipse class="wing-right" cx="80" cy="70" rx="12" ry="18" fill="#93c5fd" />
+                            <circle cx="50" cy="65" r="35" fill="#bae6fd" />
+                            <circle cx="40" cy="60" r="4" fill="#334155" />
+                            <circle cx="60" cy="60" r="4" fill="#334155" />
+                            <path class="beak-top" d="M45 70 L55 70 L50 62 Z" fill="#fbbf24" />
+                            <path d="M45 70 L55 70 L50 78 Z" fill="#f59e0b" />
+                            <circle cx="35" cy="68" r="5" fill="#fecaca" opacity="0.4" />
+                            <circle cx="65" cy="68" r="5" fill="#fecaca" opacity="0.4" />
+                            <path d="M50 30 Q52 20 55 30" stroke="#bae6fd" stroke-width="3" fill="none" />
+                        </svg>
+                    </div>
+
+                    <div class="egg-part egg-top-piece z-20" style="clip-path: polygon(0 0, 100% 0, 100% 60%, 80% 50%, 60% 60%, 40% 50%, 20% 60%, 0 50%);"></div>
+                    <div class="egg-part egg-bottom-piece z-30" style="clip-path: polygon(0 50%, 20% 60%, 40% 50%, 60% 60%, 80% 50%, 100% 60%, 100% 100%, 0 100%);"></div>
+
+                    <svg class="crack crack-1 z-40" viewBox="0 0 200 120">
+                        <path d="M60 40 L80 55 L70 70 M130 35 L120 50 L140 65" stroke="#cbd5e1" stroke-width="3" fill="none" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="crack crack-2 z-40" viewBox="0 0 200 120">
+                        <path d="M30 50 L60 70 L40 90 M170 50 L140 75 L160 95 M100 40 L110 80 L90 100" stroke="#94a3b8" stroke-width="4" fill="none" stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <div class="grass-floor mx-auto"></div>
+                <p id="clickHint" class="text-blue-300 font-bold text-xs mt-4 animate-bounce">¡TOCA EL HUEVO! (3 clics)</p>
+            </div>
+
+            <div id="infoSection" class="card-details w-full space-y-6 mt-4">
+                <div class="bg-blue-50/90 p-6 rounded-2xl border-2 border-dashed border-blue-200 backdrop-blur-sm">
+                    <p class="text-blue-600 font-bold text-lg uppercase tracking-widest mb-4">Baby Shower</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center border-r border-blue-200">
+                            <span class="block text-xs uppercase text-blue-400">Fecha</span>
+                            <span class="font-bold text-gray-700">Domingo 12 Abril</span>
+                        </div>
+                        <div class="text-center">
+                            <span class="block text-xs uppercase text-blue-400">Horario</span>
+                            <span class="font-bold text-gray-700">16:00 a 19:00 hs</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-gray-600 bg-white/80 p-4 rounded-xl backdrop-blur-sm">
+                    <p class="text-blue-500 font-bold">Ubicación:</p>
+                    <p class="text-lg">Humaita 170</p>
+                    <p class="text-sm">Ezeiza</p>
+                </div>
+
+                <a href="https://wa.me/5491163667845?text=%C2%A1Hola%21%20Confirmo%20mi%20asistencia%20al%20Baby%20Shower%20de%20Sim%C3%B3n.%20%C2%A1Nos%20vemos%20el%2012%20de%20abril%21" 
+                   target="_blank"
+                   class="inline-block w-full bg-blue-400 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-blue-500 transition-all uppercase tracking-widest text-sm relative z-50">
+                    Confirmar Asistencia
+                </a>
+            </div>
+
+        </div>
+
+        <p id="playHint" class="text-blue-400 font-bold text-xs animate-pulse">¡Simón quiere jugar! Toca al pollito 🐥</p>
+    </div>
+
+    <footer class="mt-8 text-blue-400 text-sm">
+        ❤ Con amor, Mamá y Papá
+    </footer>
+
+    <script>
+        let clicks = 0;
+        let mainPhaseComplete = false;
+        const stage = document.getElementById('eggStage');
+        const zone = document.getElementById('interactiveZone');
+        const hint = document.getElementById('clickHint');
+        const playHint = document.getElementById('playHint');
+        const pioBubble = document.getElementById('pioBubble');
+
+        function handleEggClick(e) {
+            if (e) e.preventDefault();
+            if (clicks >= 3) return;
+
+            clicks++;
+            stage.classList.remove('state-1', 'state-2', 'state-3');
+            stage.classList.add('state-' + clicks);
+
+            if (clicks === 1) hint.innerText = "¡Sigue!";
+            else if (clicks === 2) hint.innerText = "¡Ya casi!";
+            else if (clicks === 3) {
+                hint.style.display = 'none';
+                setTimeout(() => {
+                    zone.classList.add('moving-up');
+                    setTimeout(() => {
+                        zone.classList.add('info-visible');
+                        mainPhaseComplete = true;
+                        setTimeout(() => {
+                            playHint.style.display = 'block';
+                        }, 1000);
+                    }, 2500); 
+                }, 800);
+            }
+        }
+
+        function handleChickClick(event) {
+            if (!mainPhaseComplete) return;
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            if (clicks === 3) {
+                clicks = 4;
+                playHint.innerText = "¡Mira cómo vuela Simón!";
+                pioBubble.innerText = "¡Yujuuu!";
+                zone.classList.add('free-fly');
+                setTimeout(() => {
+                    playHint.style.opacity = '0';
+                    setTimeout(() => playHint.style.display = 'none', 1000);
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>
