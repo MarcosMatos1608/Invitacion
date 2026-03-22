@@ -3,121 +3,177 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Baby Shower de Simón</title>
-    <!-- Carga de librerías externas (Requiere internet) -->
+    <title>Revelación de Simón</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
     
     <style>
-        /* Estilos base por si falla el internet o el CDN */
         body {
             font-family: 'Quicksand', sans-serif;
-            background-color: #f0f9ff;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
             margin: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            touch-action: manipulation; /* Optimiza el toque en móviles */
+            overflow-x: hidden;
+            touch-action: manipulation;
         }
         
-        .font-pacifico {
-            font-family: 'Pacifico', cursive;
+        .font-pacifico { font-family: 'Pacifico', cursive; }
+
+        .cloud-bg {
+            position: fixed;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.6;
+            z-index: 1;
+            animation: floatClouds 30s infinite linear;
+            filter: blur(2px);
         }
-        
-        /* Contenedor del Escenario */
-        .stage-container {
-            position: relative;
-            min-height: 440px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
+        @keyframes floatClouds {
+            from { transform: translateX(-200px); }
+            to { transform: translateX(100vw); }
         }
 
-        /* Huevo y Animación */
-        .egg-stage {
-            position: relative;
-            width: 220px;
-            height: 280px;
+        #mainCard {
             display: flex;
-            align-items: flex-end;
+            flex-direction: column;
+        }
+
+        /* --- ZONA INTERACTIVA CENTRADA --- */
+        #interactiveZone {
+            position: relative;
+            flex: 1;
+            min-height: 480px; /* Aumentado para dar más espacio */
+            display: flex;
             justify-content: center;
-            transition: opacity 0.5s;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
         }
 
-        .egg-part {
+        /* Paisaje Premium (Fondo) */
+        .premium-landscape {
             position: absolute;
-            width: 160px;
-            height: 210px;
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            pointer-events: none;
-        }
-
-        /* Grietas */
-        .crack {
-            position: absolute;
-            top: 35%;
+            bottom: 0;
             left: 0;
             width: 100%;
-            height: 80px;
+            height: 100%;
+            z-index: 5;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+        .info-revealed .premium-landscape { 
+            opacity: 1; 
+            transform: translateY(0);
+        }
+
+        /* Nido Elevado */
+        .nest-wrapper {
+            position: absolute;
+            bottom: 110px; /* ELEVADO CONSIDERABLEMENTE */
+            width: 250px;
+            height: 90px;
+            z-index: 10;
+        }
+
+        /* Contenedor del Huevo */
+        #gameContainer {
+            position: absolute;
+            bottom: 130px; /* ELEVADO PARA ESTAR EN EL NIDO */
+            width: 200px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 20;
+        }
+
+        .egg-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            animation: gentleHeartbeat 3s infinite; 
+        }
+        .egg-stage.cracking { animation: none; }
+
+        @keyframes gentleHeartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* Huevo Realista */
+        .egg-base {
+            position: absolute;
+            bottom: 0;
+            width: 170px;
+            height: 235px;
+            left: 50%;
+            margin-left: -85px;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 45%, #cbd5e1 85%, #94a3b8 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: inset -15px -15px 35px rgba(51, 65, 85, 0.2), 
+                        0 20px 25px rgba(0,0,0,0.15);
+        }
+
+        .egg-whole {
+            z-index: 20;
+            opacity: 1;
+            transition: opacity 0s;
+        }
+        .state-3 .egg-whole { opacity: 0; }
+
+        .egg-piece {
             z-index: 25;
             opacity: 0;
             pointer-events: none;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 55%, 85% 45%, 70% 65%, 55% 40%, 40% 60%, 25% 45%, 10% 55%, 0% 45%);
         }
-        .state-1 .crack-1 { opacity: 1; transform: scale(1.1); }
-        .state-2 .crack-2 { opacity: 1; transform: scale(1.2); }
-        
-        /* Rotura final */
-        .state-3 .egg-top-piece { transform: translate(-180px, -250px) rotate(-120deg); opacity: 0; }
-        .state-3 .egg-bottom-piece { transform: translate(180px, 250px) rotate(120deg); opacity: 0; }
+        .egg-bottom-piece {
+            clip-path: polygon(0% 100%, 100% 100%, 100% 55%, 85% 45%, 70% 65%, 55% 40%, 40% 60%, 25% 45%, 10% 55%, 0% 45%);
+        }
 
-        /* Pollito - Animación de Vuelo */
+        .state-3 .egg-top-piece { 
+            opacity: 1; 
+            transform: translate(-220px, -350px) rotate(-140deg); 
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0s;
+        }
+        .state-3 .egg-bottom-piece { 
+            opacity: 1; 
+            transform: translate(220px, 350px) rotate(140deg); 
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0s;
+        }
+
+        /* --- GRIETAS REALISTAS EN ZIG-ZAG --- */
+        .crack-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 22;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .state-1 .crack-1 { opacity: 1; }
+        .state-2 .crack-1 { opacity: 1; }
+        .state-2 .crack-2 { opacity: 1; }
+        .state-3 .crack-layer { opacity: 0; }
+
+        /* Pollito Simón */
         .chick-wrapper {
             position: absolute;
-            bottom: 40px;
-            z-index: 10;
-            width: 100px;
-            transition: all 3s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+            bottom: 20px;
+            z-index: 15;
+            width: 120px; 
+            transition: all 2.5s cubic-bezier(0.34, 1.56, 0.64, 1);
             display: none;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
+            filter: drop-shadow(0 15px 15px rgba(0,0,0,0.15));
         }
         .state-3 .chick-wrapper { 
             display: block; 
-            animation: popIn 0.5s ease-out, hoverFly 3s infinite ease-in-out 0.5s; 
+            animation: popIn 0.6s ease-out, hoverFly 3s infinite ease-in-out 0.6s; 
         }
 
         .moving-up .chick-wrapper {
-            bottom: 122px; 
-            transform: scale(0.9);
-        }
-
-        /* Vuelo libre */
-        .free-fly .chick-wrapper {
-            position: absolute;
-            transition: none;
-            animation: wandering 12s infinite linear, flapFast 0.1s infinite alternate !important;
-            z-index: 5;
-        }
-
-        @keyframes wandering {
-            0%   { left: 10%; bottom: 20%; transform: scale(0.7) rotate(10deg); }
-            20%  { left: 80%; bottom: 60%; transform: scale(0.7) rotate(-10deg); }
-            40%  { left: 20%; bottom: 80%; transform: scale(0.7) rotate(20deg); }
-            60%  { left: 70%; bottom: 30%; transform: scale(0.7) rotate(-20deg); }
-            80%  { left: 10%; bottom: 70%; transform: scale(0.7) rotate(10deg); }
-            100% { left: 10%; bottom: 20%; transform: scale(0.7) rotate(10deg); }
-        }
-
-        @keyframes flapFast {
-            from { transform: scale(0.7) rotate(var(--rot, 0deg)); }
-            to { transform: scale(0.7) rotate(calc(var(--rot, 0deg) + 5deg)); }
+            bottom: 150px;
+            transform: scale(0.95);
         }
 
         @keyframes popIn {
@@ -127,176 +183,350 @@
         }
 
         @keyframes hoverFly {
-            0%, 100% { transform: translateY(0) scale(0.9); }
-            50% { transform: translateY(-10px) scale(0.92); }
+            0%, 100% { transform: translateY(0) scale(0.95); }
+            50% { transform: translateY(-12px) scale(0.98); }
         }
 
-        .wing-left { animation: flapLeft 0.2s infinite alternate; transform-origin: right; }
-        .wing-right { animation: flapRight 0.2s infinite alternate; transform-origin: left; }
-        @keyframes flapLeft { from { transform: rotate(0); } to { transform: rotate(35deg); } }
-        @keyframes flapRight { from { transform: rotate(0); } to { transform: rotate(-35deg); } }
+        .free-fly .chick-wrapper {
+            position: absolute;
+            transition: none;
+            animation: wandering 12s infinite linear, flapFast 0.08s infinite alternate !important;
+            z-index: 100;
+        }
 
-        .beak-top { animation: chirp 0.3s infinite alternate; transform-origin: bottom; }
-        @keyframes chirp { from { transform: rotate(0); } to { transform: rotate(-15deg); } }
+        @keyframes wandering {
+            0%   { left: 10%; bottom: 15%; transform: scale(0.7) rotate(5deg); }
+            20%  { left: 80%; bottom: 80%; transform: scale(0.7) rotate(-10deg); }
+            40%  { left: -10%; bottom: 50%; transform: scale(0.7) rotate(15deg); }
+            60%  { left: 60%; bottom: 20%; transform: scale(0.7) rotate(-15deg); }
+            80%  { left: 90%; bottom: 60%; transform: scale(0.7) rotate(10deg); }
+            100% { left: 10%; bottom: 15%; transform: scale(0.7) rotate(5deg); }
+        }
+
+        @keyframes flapFast {
+            from { transform: scale(0.7) rotate(var(--rot, 0deg)); }
+            to { transform: scale(0.7) rotate(calc(var(--rot, 0deg) + 4deg)); }
+        }
+        .wing-left { animation: flapLeft 0.25s infinite alternate; transform-origin: right; }
+        .wing-right { animation: flapRight 0.25s infinite alternate; transform-origin: left; }
+        @keyframes flapLeft { from { transform: rotate(5deg); } to { transform: rotate(35deg); } }
+        @keyframes flapRight { from { transform: rotate(-5deg); } to { transform: rotate(-35deg); } }
+        .beak-wrapper { animation: chirp 0.3s infinite alternate; transform-origin: center; }
+        @keyframes chirp { from { transform: scaleY(1); } to { transform: scaleY(1.4); } }
+
+        #babyName {
+            opacity: 0;
+            transform: scale(0.5) translateY(30px);
+            transition: all 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .info-revealed #babyName {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
 
         .speech-bubble {
             position: absolute;
             top: -30px;
-            right: -10px;
+            right: -25px;
             background: white;
-            padding: 4px 10px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            font-weight: bold;
-            color: #60a5fa;
-            font-size: 0.75rem;
+            padding: 6px 14px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+            font-weight: 700;
+            color: #3b82f6;
+            font-size: 0.9rem;
             pointer-events: none;
+            white-space: nowrap;
         }
-
-        .grass-floor {
-            width: 260px;
-            height: 30px;
-            background: linear-gradient(to bottom, #4ade80, #22c55e);
-            border-radius: 50%;
-            margin-top: -15px;
-            transition: opacity 1s;
-        }
-        .moving-up .grass-floor, .moving-up #clickHint { opacity: 0; pointer-events: none; }
 
         .card-details {
             opacity: 0;
-            transform: translateY(30px);
-            transition: all 1.2s ease-out;
+            max-height: 0;
+            transform: translateY(20px);
+            transition: all 1s ease-out;
             pointer-events: none;
-            display: none;
-            position: relative;
-            z-index: 20;
         }
-        .info-visible .card-details {
+        .info-revealed .card-details {
             opacity: 1;
+            max-height: 500px;
             transform: translateY(0);
             pointer-events: auto;
-            display: block;
         }
 
-        #playHint {
-            display: none;
-            position: absolute;
-            bottom: 10px;
-            width: 100%;
-            text-align: center;
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 150;
+            top: -20px;
+            pointer-events: none;
+            opacity: 0;
+        }
+        .reveal-confetti .confetti { animation: fallDown 5s linear forwards; opacity: 1; }
+        @keyframes fallDown {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(120vh) rotate(720deg); opacity: 0; }
         }
 
-        .cloud {
+        #clickHint {
             position: absolute;
-            background: white;
-            border-radius: 50px;
-            opacity: 0.6;
-            z-index: -1;
+            bottom: 30px; /* Ajustado a la nueva altura */
         }
+        
     </style>
 </head>
-<body class="flex flex-col items-center justify-center p-4">
+<body class="flex flex-col items-center justify-center p-3 sm:p-4 min-h-screen">
     
-    <div class="cloud w-24 h-8 top-10 left-10"></div>
-    <div class="cloud w-32 h-10 top-20 right-20"></div>
+    <!-- ELEMENTOS DE AUDIO (Añade tus archivos .mp3 en la misma carpeta en Netlify) -->
+    <audio id="soundCrack" src="romper.mp3" preload="auto"></audio>
+    <audio id="soundTada" src="magia.mp3" preload="auto"></audio>
+    <audio id="soundPio" src="pio.mp3" preload="auto"></audio>
 
-    <div id="mainCard" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-6 md:p-8 text-center border-8 border-blue-50 relative overflow-hidden min-h-[700px]">
+    <div class="cloud-bg w-32 h-10 top-10" style="left: -150px; animation-delay: 0s;"></div>
+    <div class="cloud-bg w-40 h-14 top-1/4" style="left: -200px; animation-delay: 12s;"></div>
+    <div class="cloud-bg w-24 h-8 bottom-1/3" style="left: -100px; animation-delay: 5s;"></div>
+
+    <div id="mainCard" class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-[40px] shadow-2xl border-[10px] sm:border-[12px] border-white/80 relative overflow-hidden min-h-[750px] transition-all duration-700">
         
-        <div id="headerArea" class="relative z-30">
-            <h2 class="text-blue-400 text-xl font-bold mb-1 uppercase tracking-widest">¡Está por llegar!</h2>
-            <h1 class="font-pacifico text-5xl text-blue-500 mb-4">Simón</h1>
+        <div id="headerArea" class="px-6 pt-10 pb-2 text-center relative z-40 shrink-0">
+            <h2 class="text-blue-400/80 text-lg font-bold uppercase tracking-[0.3em] mb-2">¡Está por llegar!</h2>
+            <h1 id="babyName" class="font-pacifico text-[5.5rem] leading-none text-blue-500 drop-shadow-md">Simón</h1>
         </div>
 
-        <div id="interactiveZone" class="stage-container">
+        <div id="interactiveZone">
             
-            <div id="gameContainer" class="cursor-pointer w-full flex flex-col items-center">
+            <div class="premium-landscape">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 350" class="w-full h-full absolute inset-0" preserveAspectRatio="xMidYMax slice">
+                    <defs>
+                        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#bae6fd" stop-opacity="0"/>
+                            <stop offset="100%" stop-color="#e0f2fe" stop-opacity="1"/>
+                        </linearGradient>
+                        <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#bbf7d0"/><stop offset="100%" stop-color="#86efac"/>
+                        </linearGradient>
+                        <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#4ade80"/>
+                        </linearGradient>
+                        <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#22c55e"/>
+                        </linearGradient>
+                    </defs>
+
+                    <rect width="500" height="350" fill="url(#skyGrad)"/>
+                    <circle cx="400" cy="80" r="30" fill="#fef08a" opacity="0.9"/>
+                    <circle cx="400" cy="80" r="50" fill="#fef08a" opacity="0.3"/>
+                    <path d="M 120 70 Q 125 65 130 70 Q 135 65 140 70 Q 130 80 120 70 Z" fill="#94a3b8" opacity="0.6"/>
+                    <path d="M 150 90 Q 153 87 156 90 Q 159 87 162 90 Q 156 96 150 90 Z" fill="#94a3b8" opacity="0.6"/>
+
+                    <path d="M0,230 Q 125,160 250,220 T 500,230 L500,350 L0,350 Z" fill="url(#hillBack)"/>
+                    <path d="M-50,280 Q 100,200 250,240 T 550,260 L550,350 L-50,350 Z" fill="url(#hillMid)"/>
+
+                    <g transform="translate(40, 160) scale(0.65)">
+                        <rect x="-35" y="30" width="30" height="70" fill="#cbd5e1" rx="2"/>
+                        <path d="M-35,30 Q-20,5 -5,30 Z" fill="#94a3b8"/>
+                        <rect x="-35" y="50" width="30" height="2" fill="#94a3b8"/>
+                        <rect x="-35" y="75" width="30" height="2" fill="#94a3b8"/>
+                        <rect x="0" y="40" width="90" height="60" fill="#f87171" rx="3"/>
+                        <path d="M-15,40 L45,0 L105,40 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+                        <polygon points="0,40 45,15 90,40" fill="#dc2626"/>
+                        <path d="M30,100 L30,60 C30,50 60,50 60,60 L60,100 Z" fill="#ffffff"/>
+                        <path d="M35,100 L35,65 C35,60 55,60 55,65 L55,100 Z" fill="#1e293b"/>
+                        <line x1="35" y1="65" x2="55" y2="100" stroke="#ffffff" stroke-width="2"/>
+                        <line x1="55" y1="65" x2="35" y2="100" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="45" cy="35" r="9" fill="#ffffff"/>
+                        <circle cx="45" cy="35" r="6" fill="#1e293b"/>
+                    </g>
+
+                    <g transform="translate(400, 140) scale(0.65)">
+                        <path d="M-15,130 L-5,40 L5,40 L15,130 Z" fill="#cbd5e1"/>
+                        <path d="M-10,80 L10,80 M-12,100 L12,100 M-7,60 L7,60" stroke="#94a3b8" stroke-width="2"/>
+                        <g opacity="0.9">
+                            <path d="M0,40 L-30,10 L-15,5 Z" fill="#ffffff"/>
+                            <path d="M0,40 L30,10 L15,5 Z" fill="#ffffff"/>
+                            <path d="M0,40 L-30,70 L-15,75 Z" fill="#ffffff"/>
+                            <path d="M0,40 L30,70 L15,75 Z" fill="#ffffff"/>
+                            <circle cx="0" cy="40" r="6" fill="#64748b"/>
+                        </g>
+                    </g>
+
+                    <path d="M-50,350 L-50,310 Q 250,250 550,310 L550,350 Z" fill="url(#hillFront)"/>
+
+                    <g transform="translate(0, 275)" fill="#ffffff" opacity="0.8">
+                        <rect x="-50" y="25" width="600" height="5" fill="#f8fafc"/>
+                        <rect x="-50" y="45" width="600" height="5" fill="#f8fafc"/>
+                        <path d="M20,60 L20,15 L25,5 L30,15 L30,60 Z M70,60 L70,15 L75,5 L80,15 L80,60 Z M120,60 L120,15 L125,5 L130,15 L130,60 Z M170,60 L170,15 L175,5 L180,15 L180,60 Z M220,60 L220,15 L225,5 L230,15 L230,60 Z M270,60 L270,15 L275,5 L280,15 L280,60 Z M320,60 L320,15 L325,5 L330,15 L330,60 Z M370,60 L370,15 L375,5 L380,15 L380,60 Z M420,60 L420,15 L425,5 L430,15 L430,60 Z M470,60 L470,15 L475,5 L480,15 L480,60 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                    </g>
+
+                    <circle cx="50" cy="320" r="25" fill="#16a34a"/>
+                    <circle cx="80" cy="335" r="20" fill="#22c55e"/>
+                    <circle cx="450" cy="325" r="30" fill="#16a34a"/>
+                    <circle cx="420" cy="335" r="20" fill="#22c55e"/>
+                </svg>
+            </div>
+
+            <div class="nest-wrapper">
+                <svg viewBox="0 0 240 100" class="w-full h-full drop-shadow-[0_12px_10px_rgba(0,0,0,0.3)]">
+                    <path d="M 20 45 C 20 95, 220 95, 220 45" fill="#78350f" />
+                    <path d="M 10 45 C 50 110, 190 110, 230 45" fill="none" stroke="#92400e" stroke-width="16" stroke-linecap="round"/>
+                    <path d="M 30 55 C 80 95, 160 95, 210 55" fill="none" stroke="#b45309" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M 45 65 C 100 100, 140 100, 195 65" fill="none" stroke="#d97706" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M 25 50 C 90 85, 150 85, 215 50" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M 15 40 Q 60 70 100 50 T 200 40" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 40 60 Q 120 90 220 50" fill="none" stroke="#a16207" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M 210 40 C 225 30, 235 50, 215 55 Z" fill="#4ade80"/>
+                    <path d="M 30 50 C 15 40, 10 60, 35 65 Z" fill="#22c55e"/>
+                </svg>
+            </div>
+
+            <div id="gameContainer">
+                
                 <div id="eggStage" class="egg-stage" onclick="handleEggClick()" ontouchstart="handleEggClick()">
                     
                     <div id="chickWrapper" class="chick-wrapper" onclick="handleChickClick(event)" ontouchstart="handleChickClick(event)">
-                        <div class="speech-bubble" id="pioBubble">¡Pío Pío!</div>
+                        <div class="speech-bubble" id="pioBubble">¡Soy Simón! 🐥</div>
                         <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-                            <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
-                                <line x1="40" y1="90" x2="40" y2="105" />
-                                <line x1="40" y1="105" x2="35" y2="110" />
-                                <line x1="40" y1="105" x2="45" y2="110" />
-                                <line x1="60" y1="90" x2="60" y2="105" />
-                                <line x1="60" y1="105" x2="55" y2="110" />
-                                <line x1="60" y1="105" x2="65" y2="110" />
+                            <g stroke="#d97706" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M40 95 L38 110 L30 115 M38 110 L38 117 M38 110 L45 115" />
+                                <path d="M60 95 L62 110 L55 115 M62 110 L62 117 M62 110 L70 115" />
                             </g>
-                            <ellipse class="wing-left" cx="20" cy="70" rx="12" ry="18" fill="#93c5fd" />
-                            <ellipse class="wing-right" cx="80" cy="70" rx="12" ry="18" fill="#93c5fd" />
-                            <circle cx="50" cy="65" r="35" fill="#bae6fd" />
-                            <circle cx="40" cy="60" r="4" fill="#334155" />
-                            <circle cx="60" cy="60" r="4" fill="#334155" />
-                            <path class="beak-top" d="M45 70 L55 70 L50 62 Z" fill="#fbbf24" />
-                            <path d="M45 70 L55 70 L50 78 Z" fill="#f59e0b" />
-                            <circle cx="35" cy="68" r="5" fill="#fecaca" opacity="0.4" />
-                            <circle cx="65" cy="68" r="5" fill="#fecaca" opacity="0.4" />
-                            <path d="M50 30 Q52 20 55 30" stroke="#bae6fd" stroke-width="3" fill="none" />
+                            <g class="wing-left" transform-origin="30 65">
+                                <path d="M30 65 C 5 65, 0 85, 20 90 C 25 90, 30 85, 30 65 Z" fill="#7dd3fc" />
+                                <path d="M25 70 C 15 75, 12 85, 20 88" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+                            <g class="wing-right" transform-origin="70 65">
+                                <path d="M70 65 C 95 65, 100 85, 80 90 C 75 90, 70 85, 70 65 Z" fill="#7dd3fc" />
+                                <path d="M75 70 C 85 75, 88 85, 80 88" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+                            <path d="M50 30 C 85 30, 90 75, 85 90 C 80 105, 70 110, 50 110 C 30 110, 20 105, 15 90 C 10 75, 15 30, 50 30 Z" fill="#bae6fd" />
+                            <path d="M50 50 C 75 50, 75 80, 72 90 C 68 100, 60 105, 50 105 C 40 105, 32 100, 28 90 C 25 80, 25 50, 50 50 Z" fill="#e0f2fe" opacity="0.9" />
+                            <circle cx="38" cy="55" r="5.5" fill="#0f172a" />
+                            <circle cx="39" cy="53" r="2" fill="#ffffff" />
+                            <circle cx="62" cy="55" r="5.5" fill="#0f172a" />
+                            <circle cx="63" cy="53" r="2" fill="#ffffff" />
+                            <path d="M34 47 Q38 45 42 48" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+                            <path d="M58 48 Q62 45 66 47" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+                            <g class="beak-wrapper">
+                                <path d="M44 63 L56 63 L50 72 Z" fill="#d97706" />
+                                <path d="M42 64 L58 64 L50 54 Z" fill="#fbbf24" />
+                                <path d="M43 64 L57 64" stroke="#b45309" stroke-width="1.5" opacity="0.6" stroke-linecap="round"/>
+                            </g>
+                            <ellipse cx="28" cy="62" rx="7" ry="4.5" fill="#fca5a5" opacity="0.8" />
+                            <ellipse cx="72" cy="62" rx="7" ry="4.5" fill="#fca5a5" opacity="0.8" />
+                            <path d="M50 30 Q45 12 55 18 Q55 6 62 25 Q68 14 66 32" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </div>
 
-                    <div class="egg-part egg-top-piece z-20" style="clip-path: polygon(0 0, 100% 0, 100% 60%, 80% 50%, 60% 60%, 40% 50%, 20% 60%, 0 50%);"></div>
-                    <div class="egg-part egg-bottom-piece z-30" style="clip-path: polygon(0 50%, 20% 60%, 40% 50%, 60% 60%, 80% 50%, 100% 60%, 100% 100%, 0 100%);"></div>
+                    <div class="egg-base egg-whole"></div>
+                    <div class="egg-base egg-piece egg-top-piece"></div>
+                    <div class="egg-base egg-piece egg-bottom-piece"></div>
 
-                    <svg class="crack crack-1 z-40" viewBox="0 0 200 120">
-                        <path d="M60 40 L80 55 L70 70 M130 35 L120 50 L140 65" stroke="#cbd5e1" stroke-width="3" fill="none" stroke-linejoin="round" />
+                    <!-- GRIETAS REALISTAS MEJORADAS (ZIG-ZAG y Agujero oscuro) -->
+                    <!-- Clic 1 -->
+                    <svg class="crack-layer crack-1" viewBox="0 0 200 300">
+                        <path d="M 80 160 L 95 145 L 110 155 L 125 140" stroke="#94a3b8" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
                     </svg>
-                    <svg class="crack crack-2 z-40" viewBox="0 0 200 120">
-                        <path d="M30 50 L60 70 L40 90 M170 50 L140 75 L160 95 M100 40 L110 80 L90 100" stroke="#94a3b8" stroke-width="4" fill="none" stroke-linejoin="round" />
+                    
+                    <!-- Clic 2 -->
+                    <svg class="crack-layer crack-2" viewBox="0 0 200 300">
+                        <!-- Agujero roto -->
+                        <polygon points="85,150 100,135 120,140 135,160 115,175 90,165" fill="#334155" />
+                        <polygon points="85,150 100,135 105,145 90,160" fill="#0f172a" />
+                        <!-- Grietas ramificadas -->
+                        <path d="M 135 160 L 155 145 L 175 155 M 115 175 L 125 195 L 110 215 M 85 150 L 60 135 M 90 165 L 75 185 L 55 180" stroke="#64748b" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
                     </svg>
                 </div>
-
-                <div class="grass-floor mx-auto"></div>
-                <p id="clickHint" class="text-blue-300 font-bold text-xs mt-4 animate-bounce">¡TOCA EL HUEVO! (3 clics)</p>
             </div>
-
-            <div id="infoSection" class="card-details w-full space-y-6 mt-4">
-                <div class="bg-blue-50/90 p-6 rounded-2xl border-2 border-dashed border-blue-200 backdrop-blur-sm">
-                    <p class="text-blue-600 font-bold text-lg uppercase tracking-widest mb-4">Baby Shower</p>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="text-center border-r border-blue-200">
-                            <span class="block text-xs uppercase text-blue-400">Fecha</span>
-                            <span class="font-bold text-gray-700">Domingo 12 Abril</span>
-                        </div>
-                        <div class="text-center">
-                            <span class="block text-xs uppercase text-blue-400">Horario</span>
-                            <span class="font-bold text-gray-700">16:00 a 19:00 hs</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-gray-600 bg-white/80 p-4 rounded-xl backdrop-blur-sm">
-                    <p class="text-blue-500 font-bold">Ubicación:</p>
-                    <p class="text-lg">Humaita 170</p>
-                    <p class="text-sm">Ezeiza</p>
-                </div>
-
-                <a href="https://wa.me/5491163667845?text=%C2%A1Hola%21%20Confirmo%20mi%20asistencia%20al%20Baby%20Shower%20de%20Sim%C3%B3n.%20%C2%A1Nos%20vemos%20el%2012%20de%20abril%21" 
-                   target="_blank"
-                   class="inline-block w-full bg-blue-400 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-blue-500 transition-all uppercase tracking-widest text-sm relative z-50">
-                    Confirmar Asistencia
-                </a>
-            </div>
-
+            
+            <p id="clickHint" class="text-blue-500 font-bold text-xs sm:text-sm animate-bounce tracking-widest bg-white/80 backdrop-blur-sm px-6 py-2 rounded-full shadow-md z-40 border border-blue-100">
+                ¡TOCA EL HUEVO!
+            </p>
         </div>
 
-        <p id="playHint" class="text-blue-400 font-bold text-xs animate-pulse">¡Simón quiere jugar! Toca al pollito 🐥</p>
+        <div id="infoSection" class="card-details px-6 pb-8 pt-6 shrink-0 relative z-50 space-y-4">
+            
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100/50 p-6 rounded-[30px] border-2 border-dashed border-blue-300 shadow-sm relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 w-16 h-16 bg-blue-200 rounded-full opacity-30"></div>
+                <div class="absolute -left-6 -bottom-6 w-20 h-20 bg-blue-300 rounded-full opacity-20"></div>
+
+                <p class="text-blue-600 font-bold text-xl uppercase tracking-widest mb-4 italic text-center drop-shadow-sm relative z-10">Baby Shower</p>
+                <div class="grid grid-cols-2 gap-4 relative z-10">
+                    <div class="text-center border-r border-blue-200/80 px-2">
+                        <span class="block text-xs uppercase text-blue-500 font-bold mb-1 tracking-wider">Fecha</span>
+                        <span class="font-bold text-gray-800 text-lg">Dom. 12 Abr</span>
+                    </div>
+                    <div class="text-center px-2">
+                        <span class="block text-xs uppercase text-blue-500 font-bold mb-1 tracking-wider">Horario</span>
+                        <span class="font-bold text-gray-800 text-lg">16 a 19 hs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50/90 p-5 rounded-[25px] shadow-inner border border-gray-200 text-center">
+                <p class="text-blue-500 font-bold text-xs mb-1 uppercase tracking-widest">Ubicación</p>
+                <p class="text-xl font-bold text-gray-800">Humaita 170</p>
+                <p class="text-sm text-gray-500 font-medium mt-1">Ezeiza, Buenos Aires</p>
+            </div>
+
+            <a href="https://wa.me/5491163667845?text=%C2%A1Hola%21%20Confirmo%20mi%20asistencia%20al%20Baby%20Shower%20de%20Sim%C3%B3n.%20%C2%A1Qu%C3%A9%20incre%C3%ADble%20sorpresa%21" 
+               target="_blank"
+               class="flex justify-center items-center w-full bg-blue-500 text-white py-4 sm:py-5 rounded-[25px] font-bold shadow-lg hover:bg-blue-600 hover:shadow-xl transition-all uppercase tracking-widest text-sm transform hover:-translate-y-1 active:scale-95">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.183-.573c.978.58 1.711.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.765-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 3.825-.001 6.938 3.113 6.939 6.938.001 3.826-3.114 6.938-6.939 6.942z"/></svg>
+                Confirmar por WhatsApp
+            </a>
+        </div>
+
+        <!-- HINT CENTRADO ABSOLUTAMENTE -->
+        <div id="playHint" class="hidden absolute bottom-4 left-0 w-full text-center z-[100]">
+            <span class="text-blue-400 font-bold text-xs sm:text-sm animate-pulse bg-white/80 px-4 py-1 rounded-full shadow-sm">
+                ¡Toca a Simón para verlo volar! 🐥
+            </span>
+        </div>
     </div>
 
-    <footer class="mt-8 text-blue-400 text-sm">
-        ❤ Con amor, Mamá y Papá
+    <footer class="mt-8 text-blue-600 font-bold tracking-widest text-xs sm:text-sm opacity-80 text-center pb-10 uppercase drop-shadow-sm">
+        Con mucho amor, Mamá y Papá
     </footer>
 
     <script>
         let clicks = 0;
         let mainPhaseComplete = false;
+        const mainCard = document.getElementById('mainCard');
         const stage = document.getElementById('eggStage');
         const zone = document.getElementById('interactiveZone');
         const hint = document.getElementById('clickHint');
         const playHint = document.getElementById('playHint');
         const pioBubble = document.getElementById('pioBubble');
+
+        // Referencias a los audios
+        const audioCrack = document.getElementById('soundCrack');
+        const audioTada = document.getElementById('soundTada');
+        const audioPio = document.getElementById('soundPio');
+
+        function playSound(audioElement) {
+            if(audioElement) {
+                audioElement.currentTime = 0;
+                audioElement.play().catch(e => console.log("Audio prevent by browser policy until interaction"));
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#60a5fa', '#93c5fd', '#bae6fd', '#3b82f6', '#fbbf24', '#ffffff'];
+            for(let i = 0; i < 80; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+                confetti.style.width = Math.random() * 8 + 6 + 'px';
+                confetti.style.height = confetti.style.width;
+                confetti.style.borderRadius = Math.random() > 0.4 ? '50%' : '2px';
+                confetti.style.animationDelay = Math.random() * 1.5 + 's';
+                confetti.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                document.body.appendChild(confetti);
+            }
+            document.body.classList.add('reveal-confetti');
+        }
 
         function handleEggClick(e) {
             if (e) e.preventDefault();
@@ -305,21 +535,33 @@
             clicks++;
             stage.classList.remove('state-1', 'state-2', 'state-3');
             stage.classList.add('state-' + clicks);
+            stage.classList.add('cracking'); 
 
-            if (clicks === 1) hint.innerText = "¡Sigue!";
-            else if (clicks === 2) hint.innerText = "¡Ya casi!";
+            if (clicks === 1) {
+                hint.innerText = "¡MIRA EL HUEVO!";
+                playSound(audioCrack);
+            }
+            else if (clicks === 2) {
+                hint.innerText = "¡YA CASI SALGO!";
+                playSound(audioCrack);
+            }
             else if (clicks === 3) {
                 hint.style.display = 'none';
+                playSound(audioCrack);
+                
                 setTimeout(() => {
+                    createConfetti();
+                    playSound(audioTada); // Sonido de magia/festejo
+                    mainCard.classList.add('info-revealed');
                     zone.classList.add('moving-up');
+                    
                     setTimeout(() => {
-                        zone.classList.add('info-visible');
                         mainPhaseComplete = true;
                         setTimeout(() => {
                             playHint.style.display = 'block';
-                        }, 1000);
+                        }, 2000);
                     }, 2500); 
-                }, 800);
+                }, 600);
             }
         }
 
@@ -332,13 +574,14 @@
 
             if (clicks === 3) {
                 clicks = 4;
-                playHint.innerText = "¡Mira cómo vuela Simón!";
-                pioBubble.innerText = "¡Yujuuu!";
+                playSound(audioPio); // Sonido "Pío Pío"
+                playHint.innerHTML = '<span class="text-blue-400 font-bold text-xs sm:text-sm animate-pulse bg-white/80 px-4 py-1 rounded-full shadow-sm">¡Míralo volar! 🐥💙</span>';
+                pioBubble.innerText = "¡Yujuuu! 🐣";
                 zone.classList.add('free-fly');
                 setTimeout(() => {
                     playHint.style.opacity = '0';
                     setTimeout(() => playHint.style.display = 'none', 1000);
-                }, 3000);
+                }, 5000);
             }
         }
     </script>
